@@ -1,0 +1,7 @@
+Flask
+Flask-Cors
+insightface
+numpy
+onnxruntime
+opencv-python
+requests
