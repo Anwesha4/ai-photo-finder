@@ -12,17 +12,24 @@ import {
   deletePhoto,
   creatorLogin,
   deleteEvent,
+  verifyEventPassword,
 } from "../controllers/eventController.js";
+
+import requireAuth from "../middleware/requireAuth.js";
+import requireEventOwner from "../middleware/requireEventOwner.js";
 
 import upload, { uploadMemory } from "../middleware/upload.js";
 
 const router = express.Router();
 
 // Create a new event
-router.post("/", createEvent);
+router.post("/", requireAuth, createEvent);
 
-// Creator login: find an existing event using its name and PIN
+// Creator login: find an existing event using its name and password
 router.post("/creator-login", creatorLogin);
+
+// Verify password before allowing access through a shared event link
+router.post("/:id/verify-password", verifyEventPassword);
 
 // Download a photo
 router.get("/:id/photos/:filename/download", (req, res) => {
@@ -35,11 +42,19 @@ router.get("/:id/photos/:filename/download", (req, res) => {
   });
 });
 
-// Delete an individual photo
-router.delete("/:id/photos/:filename", deletePhoto);
+router.delete(
+  "/:id/photos/:filename",
+  requireAuth,
+  requireEventOwner,
+  deletePhoto
+);
 
-// Delete an entire event
-router.delete("/:id", deleteEvent);
+router.delete(
+  "/:id",
+  requireAuth,
+  requireEventOwner,
+  deleteEvent
+);
 
 // Get event details
 router.get("/:id", getEventById);

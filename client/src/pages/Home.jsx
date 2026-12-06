@@ -1,8 +1,29 @@
 
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 const Home = () => {
   const navigate = useNavigate();
+
+  const [isLoggedIn, setIsLoggedIn] = useState(() =>
+    Boolean(localStorage.getItem("token"))
+  );
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    setIsLoggedIn(false);
+    navigate("/");
+  };
+
+  // Redirect logged-out users to the organiser login page.
+  const handleProtectedNavigation = (path) => {
+    if (!isLoggedIn) {
+      navigate("/login");
+      return;
+    }
+
+    navigate(path);
+  };
 
   return (
     <div className="min-h-screen bg-gray-950 text-white">
@@ -22,20 +43,51 @@ const Home = () => {
             </span>
           </button>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap justify-end">
+            {!isLoggedIn && (
+              <>
+                <button
+                  onClick={() => navigate("/register")}
+                  className="px-3 sm:px-5 py-2.5 bg-gray-900 hover:bg-gray-800 border border-gray-700 rounded-lg font-semibold transition"
+                >
+                  Register
+                </button>
+
+                <button
+                  onClick={() => navigate("/login")}
+                  className="px-3 sm:px-5 py-2.5 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold transition"
+                >
+                  Organiser Login
+                </button>
+              </>
+            )}
+
             <button
-              onClick={() => navigate("/creator-login")}
-              className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold transition"
+              onClick={() =>
+                handleProtectedNavigation("/creator-login")
+              }
+              className="px-3 sm:px-5 py-2.5 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold transition"
             >
-              Creator Login
+              Event Login
             </button>
 
             <button
-              onClick={() => navigate("/create-event")}
-              className="px-5 py-2.5 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold transition"
+              onClick={() =>
+                handleProtectedNavigation("/create-event")
+              }
+              className="px-3 sm:px-5 py-2.5 bg-purple-600 hover:bg-purple-700 rounded-lg font-semibold transition"
             >
               Create Event
             </button>
+
+            {isLoggedIn && (
+              <button
+                onClick={handleLogout}
+                className="px-3 sm:px-5 py-2.5 bg-red-600 hover:bg-red-700 rounded-lg font-semibold transition"
+              >
+                Logout
+              </button>
+            )}
           </div>
         </div>
       </nav>
@@ -63,7 +115,9 @@ const Home = () => {
 
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <button
-                onClick={() => navigate("/create-event")}
+                onClick={() =>
+                  handleProtectedNavigation("/create-event")
+                }
                 className="w-full sm:w-auto px-8 py-4 bg-purple-600 hover:bg-purple-700 rounded-xl font-semibold text-lg transition shadow-lg shadow-purple-900/30"
               >
                 Create an Event →
@@ -95,7 +149,9 @@ const Home = () => {
                     🎟️
                   </div>
                   <h3 className="font-semibold mt-4">Create</h3>
-                  <p className="text-gray-500 text-sm mt-1">Start an event</p>
+                  <p className="text-gray-500 text-sm mt-1">
+                    Start an event
+                  </p>
                 </div>
 
                 <div className="hidden md:block text-center text-gray-600 text-2xl">
@@ -107,7 +163,9 @@ const Home = () => {
                     📱
                   </div>
                   <h3 className="font-semibold mt-4">Share QR</h3>
-                  <p className="text-gray-500 text-sm mt-1">Guests join</p>
+                  <p className="text-gray-500 text-sm mt-1">
+                    Guests join
+                  </p>
                 </div>
 
                 <div className="hidden md:block text-center text-gray-600 text-2xl">
@@ -119,7 +177,9 @@ const Home = () => {
                     ✨
                   </div>
                   <h3 className="font-semibold mt-4">AI Finds</h3>
-                  <p className="text-gray-500 text-sm mt-1">Your moments</p>
+                  <p className="text-gray-500 text-sm mt-1">
+                    Your moments
+                  </p>
                 </div>
               </div>
 
@@ -205,7 +265,9 @@ const Home = () => {
               </p>
               <h2 className="mt-3 text-4xl md:text-5xl font-bold leading-tight">
                 Your memories shouldn't
-                <span className="text-purple-500"> hide in a gallery.</span>
+                <span className="text-purple-500">
+                  {" "}hide in a gallery.
+                </span>
               </h2>
               <p className="mt-6 text-gray-400 text-lg leading-relaxed">
                 At events, hundreds of photos are taken by different people.
@@ -305,7 +367,9 @@ const Home = () => {
               </p>
 
               <button
-                onClick={() => navigate("/create-event")}
+                onClick={() =>
+                  handleProtectedNavigation("/create-event")
+                }
                 className="mt-8 px-8 py-4 bg-purple-600 hover:bg-purple-700 rounded-xl font-semibold text-lg transition"
               >
                 Create an Event →

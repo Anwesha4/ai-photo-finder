@@ -48,10 +48,20 @@ const eventSchema = new mongoose.Schema(
       type: String,
       required: true,
     },
+    eventPassword: {
+      type: String,
+      required: true,
+      select: false,
+    },
 
     photos: {
       type: [photoSchema],
       default: [],
+    },
+    organiserId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
   },
   {

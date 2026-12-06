@@ -67,7 +67,9 @@ const FindMe = () => {
       <div className="max-w-5xl mx-auto text-center">
 
         <button
-          onClick={() => navigate(`/event/${id}`)}
+
+          onClick={() => navigate(`/event/${id}?shared=true`)}
+
           className="mb-10 text-gray-400 hover:text-white"
         >
           ← Back to Event

@@ -8,6 +8,8 @@ const CreateEvent = () => {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [deletePin, setDeletePin] = useState("");
+  const [eventPassword, setEventPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
@@ -23,22 +25,50 @@ const CreateEvent = () => {
       return;
     }
 
+    if (eventPassword.length < 8) {
+      alert("Event password must be at least 8 characters long");
+      return;
+    }
+
+    if (eventPassword !== confirmPassword) {
+      alert("Event passwords do not match");
+      return;
+    }
+
     try {
       setLoading(true);
+
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        alert("Please log in before creating an event.");
+        navigate("/login");
+        return;
+      }
 
       const response = await axios.post(
         "/api/events",
         {
-          name,
+          name: name.trim(),
           description,
           deletePin,
+          eventPassword,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
       );
 
       navigate(`/event/${response.data._id}`);
     } catch (error) {
       console.error("Create event error:", error);
-      alert("Failed to create event");
+
+      alert(
+        error.response?.data?.message ||
+          "Failed to create event"
+      );
     } finally {
       setLoading(false);
     }
@@ -56,7 +86,6 @@ const CreateEvent = () => {
         </p>
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-6">
-
           <div>
             <label className="block mb-2 font-semibold">
               Event Name
@@ -67,6 +96,7 @@ const CreateEvent = () => {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. College Fest 2026"
+              required
               className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg outline-none focus:border-purple-500"
             />
           </div>
@@ -93,20 +123,55 @@ const CreateEvent = () => {
             <input
               type="password"
               inputMode="numeric"
-              maxLength="4"
+              maxLength={4}
               value={deletePin}
               onChange={(e) =>
-                setDeletePin(
-                  e.target.value.replace(/\D/g, "")
-                )
+                setDeletePin(e.target.value.replace(/\D/g, ""))
               }
               placeholder="4-digit PIN"
+              required
               className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg outline-none focus:border-purple-500"
             />
 
             <p className="text-sm text-gray-500 mt-2">
-              Keep this PIN safe. You will need it to delete photos.
+              Keep this PIN safe for your existing PIN-based deletion checks.
             </p>
+          </div>
+
+          <div>
+            <label className="block mb-2 font-semibold">
+              Event Password
+            </label>
+
+            <input
+              type="password"
+              value={eventPassword}
+              onChange={(e) => setEventPassword(e.target.value)}
+              placeholder="At least 8 characters"
+              minLength={8}
+              required
+              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg outline-none focus:border-purple-500"
+            />
+
+            <p className="text-sm text-gray-500 mt-2">
+              Participants will use this password to access event photos.
+            </p>
+          </div>
+
+          <div>
+            <label className="block mb-2 font-semibold">
+              Confirm Event Password
+            </label>
+
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Enter the password again"
+              minLength={8}
+              required
+              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg outline-none focus:border-purple-500"
+            />
           </div>
 
           <button
@@ -116,7 +181,6 @@ const CreateEvent = () => {
           >
             {loading ? "Creating Event..." : "Create Event"}
           </button>
-
         </form>
       </div>
     </div>
